@@ -1,4 +1,0 @@
-- CIA
-  - Confidentiality
-  - Integrity
-  - Availability

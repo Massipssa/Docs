@@ -1,0 +1,1 @@
+"use strict";(self.webpackChunkdataenglab_docs=self.webpackChunkdataenglab_docs||[]).push([[1903],{1912:s=>{s.exports=JSON.parse('{"blogBasePath":"/Docs/blog","blogTitle":"Blog","authorsListPath":"/Docs/blog/authors"}')}}]);

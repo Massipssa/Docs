@@ -5,7 +5,7 @@ title: Welcome
 
 # DataEngLab Docs
 
-**DataEngLab** is a practical knowledge base for data engineers. It explains how modern data platforms work,
+**DataEngLab Docs** is a practical knowledge base for data engineers. It explains how modern data platforms work,
 from the code you write to the systems that store, process and protect data, in plain language and with real
 examples.
 
@@ -19,7 +19,7 @@ You can read it from start to finish, or jump straight to the topic you need tod
 | [Programming](./programming/) | SOLID, DRY, KISS and YAGNI, clean code, design patterns, clean architecture, functional programming, concurrency | write pipeline code that is readable, testable and easy to change |
 | [Cloud](./cloud/) | Core cloud concepts and the main services of AWS, Azure and Google Cloud for storage, compute, streaming and analytics | build and run data platforms on a cloud provider |
 | [Security](./security/) | Identity and access, cryptography, data protection, secrets management, platform security, governance and audit | protect data and pipelines, and meet compliance requirements |
-| [AI](./IA/ai-for-data-engineers.md) | The AI and machine learning concepts a data engineer needs to support models and AI applications | understand what AI systems expect from the data platform |
+| [Agentic AI](./IA/ai-for-data-engineers.md) | The AI and machine learning concepts a data engineer needs to support models and AI applications | understand what AI systems expect from the data platform |
 
 ![The main areas a data engineer works with](/img/home/what-to-learn.png)
 

@@ -1,5 +1,4 @@
 import React, { type ReactElement, type ReactNode } from 'react';
-import clsx from 'clsx';
 import Link from '@docusaurus/Link';
 import Heading from '@theme/Heading';
 import styles from './styles.module.css';
@@ -36,8 +35,8 @@ const featureList: FeatureItem[] = [
     ),
     description: (
       <>
-        The data engineering lifecycle: architecture, ingestion, transformations,
-        data modeling, serving, and how to choose the right tools.
+        The data engineering lifecycle, from architecture and ingestion to modeling,
+        plus HDFS, data lakes, Parquet, Spark, Kafka, Iceberg and governance.
       </>
     ),
   },
@@ -53,8 +52,8 @@ const featureList: FeatureItem[] = [
     ),
     description: (
       <>
-        Python, Java and Scala, plus the craft behind them: clean code, SOLID and
-        friends, design patterns, clean architecture and concurrency.
+        Writing pipeline code that lasts: SOLID, DRY, KISS and YAGNI, clean code,
+        design patterns, clean architecture, functional programming and concurrency.
       </>
     ),
   },
@@ -68,8 +67,8 @@ const featureList: FeatureItem[] = [
     ),
     description: (
       <>
-        Cloud concepts and the twelve-factor app, then hands-on notes on AWS,
-        Azure and GCP: compute, storage, networking, streaming and security.
+        Cloud concepts and the twelve-factor app, then the services of AWS, Azure
+        and Google Cloud for compute, storage, networking and streaming.
       </>
     ),
   },
@@ -90,11 +89,31 @@ const featureList: FeatureItem[] = [
       </>
     ),
   },
+  {
+    title: 'Agentic AI',
+    to: '/docs/agentic-ai',
+    icon: (
+      <svg {...iconProps}>
+        <rect x="5" y="8" width="14" height="11" rx="3" />
+        <path d="M12 4v4" />
+        <circle cx="12" cy="3.5" r="1" />
+        <circle cx="9.5" cy="13" r="1" />
+        <circle cx="14.5" cy="13" r="1" />
+        <path d="M2 13v2M22 13v2" />
+      </svg>
+    ),
+    description: (
+      <>
+        The AI concepts a data engineer needs, and how to build the data platforms
+        that models and AI agents depend on.
+      </>
+    ),
+  },
 ];
 
 function Feature({ title, to, icon, description }: FeatureItem): ReactElement {
   return (
-    <div className={clsx('col col--3', styles.featureCol)}>
+    <div className={styles.featureCol}>
       <Link to={to} className={styles.featureCard}>
         <div className={styles.featureIcon}>{icon}</div>
         <Heading as="h3" className={styles.featureTitle}>
@@ -111,7 +130,10 @@ export default function HomepageFeatures(): ReactElement {
   return (
     <section className={styles.features}>
       <div className="container">
-        <div className="row">
+        <Heading as="h2" className={styles.sectionTitle}>
+          What you'll find in the docs
+        </Heading>
+        <div className={styles.grid}>
           {featureList.map((item) => (
             <Feature key={item.title} {...item} />
           ))}

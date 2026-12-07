@@ -3,9 +3,19 @@
   width: 100%;
 }
 
+.sectionTitle {
+  text-align: center;
+  margin-bottom: 2.5rem;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.5rem;
+}
+
 .featureCol {
   display: flex;
-  margin-bottom: 1.5rem;
 }
 
 .featureCard {

@@ -5,7 +5,7 @@ import type * as Preset from '@docusaurus/preset-classic';
 // This runs in Node.js - Don't use client-side code here (browser APIs, JSX...)
 
 const config: Config = {
-  title: 'DataEngLab',
+  title: 'DataEngLab Docs',
   tagline: 'Make Data Simple',
   favicon: 'img/favicon.ico',
 
@@ -104,6 +104,12 @@ const config: Config = {
           label: 'Security',
         },
         {
+          type: 'docSidebar',
+          sidebarId: 'aiSidebar',
+          position: 'left',
+          label: 'Agentic AI',
+        },
+        {
           type: 'docsVersionDropdown',
           position: 'right',
         },
@@ -117,15 +123,6 @@ const config: Config = {
     footer: {
       style: 'dark',
       links: [
-        {
-          title: 'Docs',
-          items: [
-            {
-              label: 'Home',
-              to: '/docs/Home',
-            },
-          ],
-        },
         {
           title: 'Community',
           items: [

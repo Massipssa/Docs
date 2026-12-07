@@ -4,15 +4,35 @@
  */
 
 .heroBanner {
-  padding: 4rem 0;
+  padding: 5.5rem 0;
   text-align: center;
   position: relative;
   overflow: hidden;
+  color: #fff;
+  background:
+    radial-gradient(circle at 15% 20%, rgba(31, 166, 84, 0.35), transparent 45%),
+    radial-gradient(circle at 85% 80%, rgba(91, 156, 240, 0.35), transparent 45%),
+    linear-gradient(135deg, #1a457b 0%, #2563b0 55%, #1f7a6b 100%);
+}
+
+.heroBanner :global(.hero__title) {
+  font-size: 3rem;
+  letter-spacing: -0.03em;
+}
+
+.heroBanner :global(.hero__subtitle) {
+  max-width: 640px;
+  margin: 0 auto 2rem;
+  opacity: 0.9;
 }
 
 @media screen and (max-width: 996px) {
   .heroBanner {
-    padding: 2rem;
+    padding: 3rem 1.5rem;
+  }
+
+  .heroBanner :global(.hero__title) {
+    font-size: 2.2rem;
   }
 }
 
@@ -20,4 +40,16 @@
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.buttons :global(.button) {
+  border-radius: 999px;
+  border: none;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.buttons :global(.button):hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
 }

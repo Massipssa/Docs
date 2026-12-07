@@ -1,11 +1,22 @@
 .features {
   display: flex;
   align-items: center;
-  padding: 2rem 0;
+  padding: 4rem 0;
   width: 100%;
 }
 
+.featureItem {
+  padding: 1.5rem 1rem;
+  border-radius: 12px;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.featureItem:hover {
+  background-color: var(--ifm-color-emphasis-100);
+  transform: translateY(-3px);
+}
+
 .featureSvg {
-  height: 200px;
-  width: 200px;
+  height: 180px;
+  width: 180px;
 }

@@ -3,6 +3,7 @@
   "position": 5,
   "link": {
     "type": "generated-index",
-    "description": "Learn various programming languages and paradigms."
+    "description": "Learn various programming languages and paradigms.",
+    "slug": "/programming"
   }
 }

@@ -13,7 +13,6 @@ sidebar_position: 1
     - [Programming](./programming/) for automation and ETL scripting
     - [Big Data](./big-data/) for scalable processing with Spark, Kafka, and beyond
     - [Cloud](./cloud/) for building reliable, serverless pipelines
-    - [DevOps](./devops/) to operationalize and monitor your workflows
     - [Security](./security/) to secure your pipelines 
 :::
 

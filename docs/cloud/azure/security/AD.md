@@ -17,4 +17,4 @@
     - Its lifecycle is independent of any Azure resource lifecycle
     - Can be shared with other resources
 
-![azure-ad](../screenshots/azure-ad.png)
+![azure-ad](../screenshots/azure-ad.PNG)

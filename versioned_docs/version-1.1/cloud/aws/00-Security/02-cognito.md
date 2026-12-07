@@ -33,7 +33,7 @@
   - OpenID
   - OAuth
 
-  ![identity_pool](../Other/Cognito/identy_pool.png)
+  ![identity_pool](../Other/Cognito/identy_pool.PNG)
 
 - **Cognito Sync**
   - Sync ***user data***  and ***preferences*** across devices with one line of code
@@ -41,7 +41,7 @@
     - **Push synchronization** to push updates and synchronize data
     - Simple Notification Service (SNS) to send notifications to all user devices when data in cloud changes
 
-    ![sync](../Other/Cognito/sync.png)
+    ![sync](../Other/Cognito/sync.PNG)
 
 ## Conclusion
 

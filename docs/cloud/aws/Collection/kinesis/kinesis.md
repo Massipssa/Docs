@@ -66,7 +66,7 @@
   - CloudWatch Logs & Events
   - IoT rules action
 
-![kdf_read_write](../screenshots/kdf_read_write.png)
+![kdf_read_write](../screenshots/kdf_read_write.PNG)
 
 - Firehose Buffer Size
   - Firehose accumulates records in a buffer

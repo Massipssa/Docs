@@ -129,7 +129,7 @@ const config: Config = {
           title: 'Docs',
           items: [
             {
-              label: 'Tutorial',
+              label: 'Home',
               to: '/docs/Home',
             },
           ],

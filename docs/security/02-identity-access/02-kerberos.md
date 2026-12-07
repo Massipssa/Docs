@@ -1,155 +1,190 @@
+---
+title: Kerberos
+---
+
 # Kerberos
 
-- It's a client/server based architecture
+Kerberos is a network authentication protocol based on **tickets** and **symmetric cryptography**. It is the
+standard way to secure the Hadoop ecosystem (HDFS, YARN, Hive, HBase), and it is widely used with Kafka, Spark,
+Trino, and Active Directory environments.
 
-![picture alt](../img/kerberos.png "kerberos")
+![Kerberos flow](../img/kerberos.png "kerberos")
 
-- **Principal**: an identity that needs to be verified
-  - **User Principal Names (UPN):** similar to usernames in operating systems.
-  - **Service Principal Names (SPN):** is the service that the user needs to access (database, server, ...).
+## Key concepts
 
-- **Realm**:
-  - A realm in Kerberos refers to an authentication administrative domain.
-  - Principals are assigned to specific realms in order to establish boundaries and simplify administration.
+- **Principal**: an identity that Kerberos can authenticate.
+  - **User principal**: a person, for example `alice@EXAMPLE.COM`.
+  - **Service principal (SPN)**: a service on a host, for example `hdfs/node1.example.com@EXAMPLE.COM`.
+- **Realm**: an administrative authentication domain (written in uppercase, for example `EXAMPLE.COM`). Every
+  principal belongs to one realm.
+- **KDC (Key Distribution Center)**: the trusted third party. It has three parts:
+  - **Kerberos database**: principals, their secret keys, ticket lifetime policies, expiration dates.
+  - **Authentication Server (AS)**: authenticates the client and issues a **TGT (Ticket Granting Ticket)**.
+  - **Ticket Granting Server (TGS)**: validates the TGT and issues **service tickets** for specific services.
+- **Keytab**: a file that holds a principal's long-term keys. Services and batch jobs use it to authenticate
+  without a password. **A keytab is as sensitive as a password**: protect it with file permissions, store it in a
+  secrets manager, and never commit it.
+- **Credential cache**: where `kinit` stores the TGT and service tickets on the client (see `klist`).
 
-- **Key Distribution Center (KDC)**: contains all information about principals and realm. It consists of:
-  - ***Kerberos database:*** it stores  
-    - UPN and SPN
-    - To which realm principal belongs to
-    - Encryption keys
-    - Tickets validation duration
-    - Expiration date
-    - ...
-  - ***Authentication Server (AS):***
-    - Delivers TGT (Ticket Granting Ticket)
-    - Authenticates users
-    - TGT is delivered if authentication is successful
-  - ***Ticket Granting Server (TGS):***
-    - Validates **TGT**
-    - Delivers TS (Ticket Service)
-- **KeyTab:** file that contains all keys related to specific service
+### Principal format
 
-## Principal parts
+| Type | Format | Example |
+|---|---|---|
+| User | `primary@REALM` | `bob@EXAMPLE.COM` |
+| User with instance | `primary/instance@REALM` | `bob/admin@EXAMPLE.COM` |
+| Service | `service/fqdn@REALM` | `hdfs/node1.example.com@EXAMPLE.COM` |
 
-- **Primary**
-  - ```<shortname>@<REALM>```
-  - Example: ```bob@EXAMPLE.COM``` => bob belongs to realm EXAMPLE.COM
-- **Instance**
-  - ```<shortname>/<instance>@<REALM>```
-  - Example: ```username/admin@EXAMPLE.COM```
-- **Service**
-  - ```<shortname>/<hostname>@<REALM>```
-  - Example: ```hdfs/node1.domain.com@EXAMPLE.COM``` => service ```hdfs``` in the node ```node1.domain.com```
+Principals are **case-sensitive**. Service principals depend on correct **DNS forward and reverse resolution**.
+Hostname mismatches are the most common cause of Kerberos failures.
 
-**PS**: naming is **case-sensitive**
+## How authentication works
 
-## Trust
+1. The client runs `kinit` and asks the **AS** for a TGT. The request is protected with a key derived from the
+   user's password, so the password never travels over the network.
+2. The AS returns a **TGT**, encrypted with the KDC's own key, plus a session key.
+3. When the client wants to reach a service, such as the HDFS NameNode, it sends the TGT to the **TGS**.
+4. The TGS returns a **service ticket** encrypted with the service's key (taken from the service keytab).
+5. The client presents the service ticket to the service, which decrypts it with its keytab. If decryption
+   works, the client is authenticated. Mutual authentication lets the client verify the service as well.
 
-- **One way**
-- **bidirectional trust or full trust**
+Tickets have a lifetime (often 10–24 h) and can be renewed up to a maximum renewable lifetime. Long-running
+jobs must handle renewal (see below).
 
-## Advantages
+### Example: `hdfs dfs -ls`
 
-- Is Single sign on
-- Password do not travel in clear over the network
-- A centralized repository for all users and services credentials
+1. `kinit alice` gets a TGT and stores it in the credential cache.
+2. `hdfs dfs -ls /` makes the Hadoop client use the TGT to get a service ticket for
+   `nn/namenode.example.com@EXAMPLE.COM`.
+3. Hadoop RPC presents the service ticket to the NameNode, which authenticates Alice. Authorization (HDFS
+   permissions or Ranger policies) is then checked against `alice`.
 
-## Example: Access hdfs
+## Advantages and limits
 
-1. Authenticate using ***kinit*** service
-2. Sends authentication to Authentication Server
-3. If OK: AS sends TGT to user and ***kinit*** will store TGT in a credential cache and user is Authenticated
-4. Now user wants to run command ```hdfs dfs -ls ```
-    1. Hadoop will use TGT and reach Ticket Granting Server
-    2. TGS will grant TS (Ticket Service) and client will cache TS
-5. Hadoop RPC will use TS to reach the Namenode
-6. Client and Namenode exchange Tickets (Client ticket prove client identity and Namenode determines the identification of Namenode)
+- Single sign-on: authenticate once, then reach many services.
+- Passwords never travel over the network.
+- One central repository of user and service credentials.
+- Limits: the KDC is critical (run it highly available), clocks must be synchronised (default skew tolerance is
+  5 minutes, so run NTP), and it does not work across the internet or with most SaaS tools. Those use
+  OAuth2/OIDC instead.
 
-### Kerberos on Hadoop
+## Trust between realms
 
-1. Create KDC
-2. Create service principal for each service (HDFS, Yarn, ...)
-3. Create Encrypted Kerberos Keys (Keytabs) for each service
-4. Distribute keytab for service principals to each service on the cluster nodes
-5. Configure all services (HDFS, Yarn, Hive, ...) to rely on Kerberos
+- **One-way trust**: users of realm A can reach services in realm B, but not the other way round. A typical
+  setup is a Hadoop MIT KDC realm trusting the corporate Active Directory realm.
+- **Two-way (full) trust**: both realms trust each other.
 
-## Installation
+## Kerberos for data engineering tools
 
-### Server Side
+### Hadoop cluster setup (overview)
 
-**1. Install Kerberos Admin Server:** install the server and KDC
+1. Install a KDC, or use Active Directory.
+2. Create a service principal for each service on each host (`nn/`, `dn/`, `rm/`, `nm/`, `hive/`, ...).
+3. Export keytabs and distribute them to the hosts with strict permissions (`chmod 400`, owned by the service
+   user).
+4. Set `hadoop.security.authentication=kerberos` and the per-service principal and keytab properties.
+5. Map principals to local users with `hadoop.security.auth_to_local` rules.
 
-```yum install krb5-workstation krb5-libs krb5-server```
+Cloudera Manager and Ambari automate most of these steps.
 
-**2. Configure Kerberos**
+### Spark on YARN
 
-- Two configuration files
-  - `/etc/krb5.conf`
-  - `/var/kerberos/krb5kdc/kdc.conf`
+Pass a principal and keytab so that Spark can obtain and **renew delegation tokens** for long-running jobs:
 
-- **Configure the realm**
-
-```sudo vi /etc/krb5.conf```
-
+```bash
+spark-submit \
+  --master yarn \
+  --principal etl-svc@EXAMPLE.COM \
+  --keytab /etc/security/keytabs/etl-svc.keytab \
+  my_job.py
 ```
+
+### Kafka clients (SASL/GSSAPI)
+
+```properties
+security.protocol=SASL_SSL
+sasl.mechanism=GSSAPI
+sasl.kerberos.service.name=kafka
+sasl.jaas.config=com.sun.security.auth.module.Krb5LoginModule required \
+    useKeyTab=true storeKey=true \
+    keyTab="/etc/security/keytabs/producer.keytab" \
+    principal="producer@EXAMPLE.COM";
+```
+
+### Python (e.g. Hive, Impala, Trino)
+
+Run `kinit -kt service.keytab service@EXAMPLE.COM` before the job (or in a sidecar that refreshes it), then use a
+client that supports GSSAPI, such as `requests-kerberos` or `PyHive` with `auth="KERBEROS"`.
+
+## Installing an MIT KDC (lab)
+
+### Server side
+
+```bash
+# 1. Install the KDC and admin server
+sudo yum install krb5-server krb5-libs krb5-workstation
+```
+
+2. Configure the realm in `/etc/krb5.conf` (shared with clients):
+
+```ini
+[libdefaults]
+  default_realm = EXAMPLE.COM
+  dns_lookup_kdc = false
+  ticket_lifetime = 24h
+  renew_lifetime = 7d
+
 [realms]
- # realm name
- HADOOP.COM = {  
-  # the name of KDC
-  kdc = server.hostname.com
-  # The admin Server
-  admin_server = server.hostname.com 
- }
+  EXAMPLE.COM = {
+    kdc = kdc.example.com
+    admin_server = kdc.example.com
+  }
+
+[domain_realm]
+  .example.com = EXAMPLE.COM
 ```
 
-- **Configure KDC**
+3. Adjust KDC settings, such as encryption types and lifetimes, in `/var/kerberos/krb5kdc/kdc.conf`. Disable
+   weak encryption types (DES, RC4) and keep `aes256-cts-hmac-sha1-96` / `aes256-cts-hmac-sha384-192`.
 
-```vi /var/kerberos/krb5kdc/kdc.conf```
+```bash
+# 4. Create the KDC database (-s stores the master key in a stash file)
+sudo kdb5_util create -r EXAMPLE.COM -s
 
-**4. Create KDC database**
+# 5. Grant admin rights to */admin principals and create one
+echo "*/admin@EXAMPLE.COM *" | sudo tee /var/kerberos/krb5kdc/kadm5.acl
+sudo kadmin.local -q "addprinc root/admin"
 
-```sh
-    kdb5_util create -r HADOOP.COM -s
+# 6. Start the services
+sudo systemctl enable --now krb5kdc kadmin
 ```
 
-**5. Specify the admin principals and add admin principal**
+### Client side and everyday commands
 
-- All users in realm ```*/admin@HDPCLUSTER.COM``` will have admin access
-- ```kadmin.local``` utility used only on the krb server
+```bash
+sudo yum install krb5-workstation krb5-libs   # Debian/Ubuntu: krb5-user
 
-```sh
-vi /var/kerberos/krb5kdc/kadm5.acl
-kadmin.local -q "addprinc root/admin"
+kinit alice                                   # get a TGT (prompts for password)
+klist                                         # show cached tickets
+kdestroy                                      # remove tickets
+
+# Create a service principal and export its keytab (on the KDC)
+kadmin.local -q "addprinc -randkey etl-svc@EXAMPLE.COM"
+kadmin.local -q "ktadd -k /tmp/etl-svc.keytab etl-svc@EXAMPLE.COM"
+
+kinit -kt /tmp/etl-svc.keytab etl-svc@EXAMPLE.COM   # authenticate with a keytab
+klist -kt /tmp/etl-svc.keytab                       # list keys inside a keytab
 ```
 
-**6. Start kdc and the server**
+### Troubleshooting
 
-```
-service krb5kdc start
-service kadmin start
-```
+- `Clock skew too great`: synchronise clocks with NTP/chrony.
+- `Server not found in Kerberos database`: wrong hostname or SPN. Check DNS (`hostname -f`, reverse lookup).
+- `Pre-authentication failed`: wrong password, or the keytab is outdated because the principal's key was
+  changed after export.
+- Debug logging: `export KRB5_TRACE=/dev/stdout` (MIT clients) or `-Dsun.security.krb5.debug=true` (Java).
 
-**7. Test**
+## Further reading
 
-```sh
-# list if ticket is present in cache
-klist
-
-# get ticket
-kinit username
-
-# add principal
-kadmin
-addprinc username@REALM.COM
-```
-
-### Client Side
-
-1.***Install***
-
-```yum install krb5-workstation krb5-libs krb5-auth-dialog```
-
-### Useful links
-
-- https://examples.javacodegeeks.com/enterprise-java/apache-hadoop/hadoop-kerberos-authentication-tutorial
-- https://www.oreilly.com/library/view/hadoop-security/9781491900970/ch04.html
+- [MIT Kerberos documentation](https://web.mit.edu/kerberos/krb5-latest/doc/)
+- *Hadoop Security*, Ben Spivey & Joey Echeverria (O'Reilly), chapter 4
+- [Spark security: Kerberos](https://spark.apache.org/docs/latest/security.html#kerberos)

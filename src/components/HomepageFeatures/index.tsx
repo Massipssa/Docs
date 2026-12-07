@@ -26,7 +26,7 @@ const iconProps = {
 const featureList: FeatureItem[] = [
   {
     title: 'Data',
-    to: '/docs/big-data',
+    to: '/docs/data',
     icon: (
       <svg {...iconProps}>
         <ellipse cx="12" cy="5" rx="8" ry="3" />

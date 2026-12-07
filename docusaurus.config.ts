@@ -79,14 +79,6 @@ const config: Config = {
         src: 'img/logo-dataenglab.png',
       },
       items: [
-        { 
-          type: 'docSidebar',
-          sidebarId: 'homeSidebar',
-          position: 'left',
-          label: 'Docs',
-          className: 'navbar-item-center',
-        },
-        
         {
           type: 'docSidebar',
           sidebarId: 'bigdataSidebar',
